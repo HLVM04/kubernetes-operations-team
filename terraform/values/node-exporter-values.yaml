@@ -1,0 +1,5 @@
+serviceMonitor:
+  additionalLabels:
+    release: kube-prometheus-stack-77.12.0
+  enabled: true
+  namespace: monitoring

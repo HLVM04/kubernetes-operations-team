@@ -1,0 +1,42 @@
+# Prometheus configuration
+prometheus:
+  prometheusSpec:
+    # Enable persistent storage for Prometheus
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+    
+    # Retention settings
+    retention: 30d  # Keep metrics for 30 days
+    retentionSize: 1800MB  # Leave some space for overhead (90% of 2Gi)
+
+# Grafana configuration
+grafana:
+  # Enable persistent storage for Grafana
+  persistence:
+    enabled: true
+    accessModes: ["ReadWriteOnce"]
+    size: 2Gi
+
+# AlertManager configuration (optional)
+alertmanager:
+  alertmanagerSpec:
+    # Enable persistent storage for AlertManager
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+# Ensure node-exporter runs on all nodes
+prometheus-node-exporter:
+  hostNetwork: true
+  hostPID: true
+  tolerations:
+    - operator: Exists  # Tolerate all taints to run on all nodes

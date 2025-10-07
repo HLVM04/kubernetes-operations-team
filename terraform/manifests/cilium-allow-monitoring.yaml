@@ -1,0 +1,18 @@
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-prometheus-to-nodes
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  egress:
+  - toEntities:
+    - host  # Allow traffic to host network
+    toPorts:
+    - ports:
+      - port: "9100"
+        protocol: TCP
+  - toEndpoints:
+    - {} # Allow all other egress (for scraping services, etc.)
