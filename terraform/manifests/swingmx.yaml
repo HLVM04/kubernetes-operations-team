@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: swingmusic
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: swingmusic-data
+  namespace: swingmusic
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: swingmusic-music
+  namespace: swingmusic
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: swingmusic
+  namespace: swingmusic
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: swingmusic
+  template:
+    metadata:
+      labels:
+        app: swingmusic
+    spec:
+      containers:
+      - name: swingmusic
+        image: ghcr.io/swingmx/swingmusic:latest
+        ports:
+        - containerPort: 1970
+        env:
+        - name: PORT
+          value: "1970"
+        volumeMounts:
+        - name: data
+          mountPath: /config
+        - name: music
+          mountPath: /music
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: swingmusic-data
+      - name: music
+        persistentVolumeClaim:
+          claimName: swingmusic-music
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: swingmusic
+  namespace: swingmusic
+spec:
+  selector:
+    app: swingmusic
+  ports:
+  - protocol: TCP
+    port: 1970
+    targetPort: 1970
+  type: LoadBalancer

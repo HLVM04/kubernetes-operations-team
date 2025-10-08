@@ -1,38 +1,43 @@
 # Prometheus configuration
 prometheus:
   prometheusSpec:
+    remoteWriteDashboards: false
     # Enable persistent storage for Prometheus
-    storageSpec:
-      volumeClaimTemplate:
-        spec:
-          accessModes: ["ReadWriteOnce"]
-          resources:
-            requests:
-              storage: 2Gi
+    # storageSpec:
+    #   volumeClaimTemplate:
+    #     spec:
+    #       accessModes: ["ReadWriteOnce"]
+    #       resources:
+    #         requests:
+    #           storage: 10Gi  # Minimal storage for resource-constrained cluster
     
     # Retention settings
-    retention: 30d  # Keep metrics for 30 days
-    retentionSize: 1800MB  # Leave some space for overhead (90% of 2Gi)
+    # retention: 7d  # Keep metrics for 7 days
+    # retentionSize: 9GB  # Leave some space for overhead (90% of 10Gi)
+
+    # Scrape interval
+    # scrapeInterval: 30s
+    # evaluationInterval: 30s
 
 # Grafana configuration
 grafana:
   # Enable persistent storage for Grafana
-  persistence:
-    enabled: true
-    accessModes: ["ReadWriteOnce"]
-    size: 2Gi
+  # persistence:
+  #   enabled: true
+  #   accessModes: ["ReadWriteOnce"]
+  #   size: 2Gi  # Minimal storage for dashboards
 
 # AlertManager configuration (optional)
-alertmanager:
-  alertmanagerSpec:
+# alertmanager:
+#   alertmanagerSpec:
     # Enable persistent storage for AlertManager
-    storage:
-      volumeClaimTemplate:
-        spec:
-          accessModes: ["ReadWriteOnce"]
-          resources:
-            requests:
-              storage: 5Gi
+    # storage:
+    #   volumeClaimTemplate:
+    #     spec:
+    #       accessModes: ["ReadWriteOnce"]
+    #       resources:
+    #         requests:
+    #           storage: 2Gi  # Minimal storage for alerts
 
 # Ensure node-exporter runs on all nodes
 prometheus-node-exporter:
