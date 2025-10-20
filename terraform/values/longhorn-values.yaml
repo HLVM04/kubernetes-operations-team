@@ -1,1 +1,5 @@
-# empty
+serviceMonitor:
+  enabled: true
+
+defaultSettings:
+  replicaSoftAntiAffinity: true

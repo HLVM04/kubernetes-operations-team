@@ -1,47 +1,37 @@
-# Prometheus configuration
-prometheus:
-  prometheusSpec:
-    remoteWriteDashboards: false
-    # Enable persistent storage for Prometheus
-    # storageSpec:
-    #   volumeClaimTemplate:
-    #     spec:
-    #       accessModes: ["ReadWriteOnce"]
-    #       resources:
-    #         requests:
-    #           storage: 10Gi  # Minimal storage for resource-constrained cluster
-    
-    # Retention settings
-    # retention: 7d  # Keep metrics for 7 days
-    # retentionSize: 9GB  # Leave some space for overhead (90% of 10Gi)
+# Alertmanager - single replica
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 3Gi
 
-    # Scrape interval
-    # scrapeInterval: 30s
-    # evaluationInterval: 30s
-
-# Grafana configuration
+# Grafana - basic setup
 grafana:
-  # Enable persistent storage for Grafana
-  # persistence:
-  #   enabled: true
-  #   accessModes: ["ReadWriteOnce"]
-  #   size: 2Gi  # Minimal storage for dashboards
+  enabled: true
+  adminUser: "admin"
+  adminPassword: "prom-operator"
+  persistence:
+    enabled: true
+    storageClassName: longhorn
+    size: 3Gi
 
-# AlertManager configuration (optional)
-# alertmanager:
-#   alertmanagerSpec:
-    # Enable persistent storage for AlertManager
-    # storage:
-    #   volumeClaimTemplate:
-    #     spec:
-    #       accessModes: ["ReadWriteOnce"]
-    #       resources:
-    #         requests:
-    #           storage: 2Gi  # Minimal storage for alerts
+# Prometheus - single replica
+prometheus:
+  enabled: true
+  prometheusSpec:
+    retention: 7d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
 
-# Ensure node-exporter runs on all nodes
-prometheus-node-exporter:
-  hostNetwork: true
-  hostPID: true
-  tolerations:
-    - operator: Exists  # Tolerate all taints to run on all nodes
