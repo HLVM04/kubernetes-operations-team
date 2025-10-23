@@ -5,6 +5,7 @@
 # - namespaces.tf  : Kubernetes namespaces and related outputs
 # - longhorn.tf    : Longhorn storage system, service, and outputs
 # - monitoring.tf  : Prometheus, Grafana, services, and outputs + Loki and Promtail
+# - minecraft.tf   : Minecraft server deployment, PVC, and service
 # - providers.tf   : Provider configurations
 # - variables.tf   : Input variables
 
