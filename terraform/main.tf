@@ -87,7 +87,7 @@ resource "kubernetes_service" "grafana_nodeport" {
     port {
       port        = 80
       target_port = 3000
-      node_port   = 30300
+      node_port   = 30301
     }
 
     selector = {
@@ -121,7 +121,7 @@ resource "helm_release" "loki" {
   chart      = "loki"
   version    = "6.6.2"
   create_namespace = false
-  timeout          = 300
+  timeout          = 600
 
   values = [file("${path.module}/values/loki-values.yaml")]
 
