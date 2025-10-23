@@ -99,3 +99,32 @@ resource "kubernetes_service" "grafana_nodeport" {
 
   depends_on = [helm_release.grafana] # or kube_prometheus_stack if you still use it
 }
+
+
+resource "helm_release" "promtail" {
+  name       = "promtail"
+  namespace  = "monitoring"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "promtail"
+  create_namespace = false
+  timeout          = 300
+
+  values = [file("${path.module}/values/promtail-values.yaml")]
+
+  depends_on = [kubernetes_namespace.monitoring, helm_release.loki]
+}
+
+resource "helm_release" "loki" {
+  name       = "loki"
+  namespace  = "monitoring"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "loki"
+  version    = "6.6.2"
+  create_namespace = false
+  timeout          = 300
+
+  values = [file("${path.module}/values/loki-values.yaml")]
+
+  depends_on = [kubernetes_namespace.monitoring]
+}
+

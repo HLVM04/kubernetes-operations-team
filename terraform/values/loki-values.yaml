@@ -1,0 +1,59 @@
+# values/loki-values.yaml
+
+singleBinary:
+  enabled: true
+  replicas: 1
+
+# Persist data with Longhorn
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClassName: longhorn
+
+# Service for in-cluster access (Grafana & Promtail will use this)
+service:
+  type: ClusterIP
+  port: 3100
+
+# Minimal Loki config suitable for single-binary mode
+loki:
+  auth_enabled: false
+  server:
+    http_listen_port: 3100
+
+  commonConfig:
+    replication_factor: 1
+
+  schemaConfig:
+    configs:
+      - from: "2022-01-01"
+        store: boltdb-shipper
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+
+  storage:
+    type: filesystem
+    filesystem:
+      chunks_directory: /var/loki/chunks
+      rules_directory: /var/loki/rules
+
+  ruler:
+    storage:
+      type: local
+      local:
+        directory: /var/loki/rules
+
+# FORCE alle andre scalable targets til 0
+ingester:
+  replicas: 0
+distributor:
+  replicas: 0
+querier:
+  replicas: 0
+compactor:
+  replicas: 0
+frontend:
+  replicas: 0
