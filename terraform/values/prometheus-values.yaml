@@ -18,3 +18,15 @@ kubeStateMetrics:
 
 nodeExporter:
   enabled: true
+
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port:  "9100"   # node-exporter listens on 9100
+
+  service:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port:  "9100"
+
+prometheus-node-exporter:
+  hostNetwork: false
