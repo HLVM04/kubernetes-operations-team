@@ -1,80 +1,65 @@
 # Terraform Directory Structure
 
-This Terraform workspace is organized into separate modules for better management.
+This Terraform workspace manages Kubernetes infrastructure and applications using Terraform and Helm.
 
-## Main Directory (`terraform/`)
+## Root Directory (`terraform/`)
 
-Contains the core infrastructure:
+Core infrastructure configuration:
 
-- **namespaces.tf** - Kubernetes namespaces
-- **longhorn.tf** - Longhorn distributed storage
-- **monitoring.tf** - Prometheus, Grafana, Loki, and Promtail
-- **minecraft.tf** - Minecraft server deployment
+- **main.tf** - Entry point and resource organization
 - **providers.tf** - Terraform and Kubernetes provider configuration
 - **variables.tf** - Input variables
+- **namespaces.tf** - Kubernetes namespaces
+- **longhorn.tf** - Longhorn distributed storage
+- **monitoring.tf** - Prometheus, Grafana, Loki, and Promtail stack
 - **kubeconfig.yaml** - Kubernetes cluster configuration
 
-## Ingress Module (`terraform/ingress/`)
+## Subdirectories
 
-Separate module for ingress and TLS certificate management:
+### `ingress/`
+NGINX Ingress Controller and TLS certificate management:
+- **main.tf** - Ingress resources
+- **providers.tf** - Provider configuration
+- **variables.tf** - Ingress-specific variables
+- **outputs.tf** - Output values
+- **templates/** - Certificate and ClusterIssuer templates
+- **README.md** - Module documentation
 
-### Components
-- **NGINX Ingress Controller** - HTTP/HTTPS routing
-- **cert-manager** - Automatic TLS certificates from Let's Encrypt
-- **Wildcard Certificate** - `*.sdu.software` with DNS-01 challenge
+### `minecraft/`
+Minecraft server deployment:
+- **minecraft.tf** - Server configuration
+- **providers.tf** - Provider configuration
+- **variables.tf** - Minecraft-specific variables
+- **outputs.tf** - Output values
 
-### Files
-- `main.tf` - Ingress resources
-- `providers.tf` - Provider configuration with path to `../kubeconfig.yaml`
-- `variables.tf` - Ingress-specific variables
-- `outputs.tf` - Output values
-- `README.md` - Module documentation
-- `SETUP.md` - Detailed setup instructions
-- `QUICK-START.md` - Quick reference guide
-- `ingress-examples.yaml` - Example ingress resources
+### `manifests/`
+Additional Kubernetes manifests:
+- **excalidraw.yaml** - Excalidraw deployment
+- **hello-test.yaml** - Test deployment
+- **swingmx.yaml** - SwingMX deployment
 
-### Usage
+### `values/`
+Helm chart values configurations:
+- **grafana-values.yaml** - Grafana Helm values
+- **loki-values.yaml** - Loki Helm values
+- **longhorn-values.yaml** - Longhorn Helm values
+- **prometheus-values.yaml** - Prometheus Helm values
+- **promtail-values.yaml** - Promtail Helm values
 
+## Deployment
+
+### Main Infrastructure
 ```bash
-# Deploy ingress separately
+cd terraform
+terraform init
+terraform apply
+```
+
+### Ingress Module (separate state)
+```bash
 cd terraform/ingress
 terraform init
 terraform apply
-
-# Or from root
-cd terraform
-terraform -chdir=ingress init
-terraform -chdir=ingress apply
 ```
 
-## Why Separate Modules?
-
-1. **Independent Management** - Deploy/update ingress without affecting main infrastructure
-2. **Separate State** - Ingress has its own Terraform state
-3. **Reusability** - Ingress module can be reused or shared
-4. **Clarity** - Clear separation of concerns
-
-## Deployment Order
-
-1. **Main infrastructure first:**
-   ```bash
-   cd terraform
-   terraform init
-   terraform apply
-   ```
-
-2. **Then ingress (optional):**
-   ```bash
-   cd terraform/ingress
-   terraform init
-   terraform apply
-   ```
-
-## DNS Configuration
-
-When deploying ingress, configure DNS:
-- Get node IP: `kubectl get nodes -o wide`
-- Create DNS record: `*.sdu.software` → `<node-ip>`
-- Access services: `https://service.sdu.software:30443`
-
-See `ingress/README.md` for detailed instructions.
+For detailed ingress setup, see `ingress/README.md`.
