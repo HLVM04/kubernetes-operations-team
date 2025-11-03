@@ -67,10 +67,56 @@ resource "kubernetes_ingress_v1" "grafana" {
   depends_on = [helm_release.grafana]
 }
 
+# Prometheus Ingress
+resource "kubernetes_ingress_v1" "prometheus" {
+  metadata {
+    name      = "prometheus-ingress"
+    namespace = "monitoring"
+    annotations = {
+      "cert-manager.io/cluster-issuer"      = "letsencrypt-dns"
+      "nginx.ingress.kubernetes.io/ssl-redirect" = "true"
+    }
+  }
+
+  spec {
+    ingress_class_name = "nginx"
+
+    tls {
+      hosts       = ["prometheus.sdu.software"]
+      secret_name = "prometheus-tls-cert"
+    }
+
+    rule {
+      host = "prometheus.sdu.software"
+      http {
+        path {
+          path     = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = "prometheus-server"
+              port {
+                number = 9090
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [helm_release.prometheus]
+}
+
 # Outputs
 output "grafana_url" {
   description = "Grafana URL"
   value       = "https://grafana.sdu.software"
+}
+
+output "prometheus_url" {
+  description = "Prometheus URL"
+  value       = "https://prometheus.sdu.software"
 }
 
 
