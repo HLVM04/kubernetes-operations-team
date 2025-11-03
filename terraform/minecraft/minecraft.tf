@@ -4,7 +4,7 @@
 resource "kubernetes_persistent_volume_claim_v1" "minecraft" {
   metadata {
     name      = "minecraft-pvc"
-    namespace = kubernetes_namespace.operations.metadata[0].name
+    namespace = "operations"
     labels = {
       app = "minecraft"
     }
@@ -24,7 +24,7 @@ resource "kubernetes_persistent_volume_claim_v1" "minecraft" {
 resource "kubernetes_deployment_v1" "minecraft" {
   metadata {
     name      = "minecraft-server"
-    namespace = kubernetes_namespace.operations.metadata[0].name
+    namespace = "operations"
     labels = {
       app = "minecraft"
     }
@@ -122,7 +122,7 @@ resource "kubernetes_deployment_v1" "minecraft" {
 resource "kubernetes_service_v1" "minecraft" {
   metadata {
     name      = "minecraft-service"
-    namespace = kubernetes_namespace.operations.metadata[0].name
+    namespace = "operations"
     labels = {
       app = "minecraft"
     }
@@ -146,16 +146,5 @@ resource "kubernetes_service_v1" "minecraft" {
       port        = 25575
       target_port = 25575
     }
-  }
-}
-
-# Outputs
-output "minecraft_service" {
-  description = "Minecraft service details"
-  value = {
-    name         = kubernetes_service_v1.minecraft.metadata[0].name
-    namespace    = kubernetes_service_v1.minecraft.metadata[0].namespace
-    type         = kubernetes_service_v1.minecraft.spec[0].type
-    ports        = kubernetes_service_v1.minecraft.spec[0].port
   }
 }
