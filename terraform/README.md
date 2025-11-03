@@ -10,7 +10,6 @@ Core infrastructure configuration:
 - **providers.tf** - Terraform and Kubernetes provider configuration
 - **variables.tf** - Input variables
 - **namespaces.tf** - Kubernetes namespaces
-- **longhorn.tf** - Longhorn distributed storage
 - **monitoring.tf** - Prometheus, Grafana, Loki, and Promtail stack
 - **kubeconfig.yaml** - Kubernetes cluster configuration
 
@@ -24,6 +23,13 @@ NGINX Ingress Controller and TLS certificate management:
 - **outputs.tf** - Output values
 - **templates/** - Certificate and ClusterIssuer templates
 - **README.md** - Module documentation
+
+### `longhorn/`
+Longhorn distributed storage system:
+- **longhorn.tf** - Longhorn helm release, UI service, and ingress
+- **providers.tf** - Provider configuration
+- **variables.tf** - Longhorn-specific variables
+- **outputs.tf** - Output values
 
 ### `minecraft/`
 Minecraft server deployment:
@@ -58,6 +64,13 @@ terraform apply
 ### Ingress Module (separate state)
 ```bash
 cd terraform/ingress
+terraform init
+terraform apply
+```
+
+### Longhorn Module (separate state)
+```bash
+cd terraform/longhorn
 terraform init
 terraform apply
 ```

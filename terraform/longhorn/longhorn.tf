@@ -6,11 +6,9 @@ resource "helm_release" "longhorn" {
   repository       = "https://charts.longhorn.io"
   chart            = "longhorn"
   version          = "1.10.0"
-  create_namespace = false
+  create_namespace = true
 
-  values = [file("${path.module}/values/longhorn-values.yaml")]
-
-  depends_on = [kubernetes_namespace.longhorn_system]
+  values = [file("${path.module}/../values/longhorn-values.yaml")]
 }
 
 # Longhorn UI Service (ClusterIP for internal routing)
@@ -25,7 +23,7 @@ resource "kubernetes_service" "longhorn_ui" {
 
     port {
       port        = 80
-      target_port = 8000
+      target_port = "http"
     }
 
     selector = {
@@ -75,10 +73,4 @@ resource "kubernetes_ingress_v1" "longhorn" {
   }
 
   depends_on = [kubernetes_service.longhorn_ui]
-}
-
-# Outputs
-output "longhorn_ui_url" {
-  description = "Longhorn UI URL"
-  value       = "https://longhorn.sdu.software"
 }
