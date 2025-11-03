@@ -8,4 +8,6 @@
 # - minecraft.tf   : Minecraft server deployment, PVC, and service
 # - providers.tf   : Provider configurations
 # - variables.tf   : Input variables
+#
+# Ingress (NGINX + cert-manager) is in: ingress/ subdirectory
 

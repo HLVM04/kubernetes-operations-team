@@ -38,3 +38,5 @@ terraform.rc
 
 # Ignore kubeconfig files (contains sensitive credentials)
 terraform/kubeconfig.yaml
+
+.terraform.lock.hcl
