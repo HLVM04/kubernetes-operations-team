@@ -26,25 +26,41 @@ resource "helm_release" "grafana" {
   depends_on = [kubernetes_namespace.monitoring, helm_release.prometheus]
 }
 
-# Grafana NodePort Service
-resource "kubernetes_service" "grafana_nodeport" {
+# Grafana Ingress
+resource "kubernetes_ingress_v1" "grafana" {
   metadata {
-    name      = "grafana-nodeport"
+    name      = "grafana-ingress"
     namespace = "monitoring"
+    annotations = {
+      "cert-manager.io/cluster-issuer"      = "letsencrypt-dns"
+      "nginx.ingress.kubernetes.io/ssl-redirect" = "true"
+    }
   }
 
   spec {
-    type = "NodePort"
+    ingress_class_name = "nginx"
 
-    port {
-      port        = 80
-      target_port = 3000
-      node_port   = 30301
+    tls {
+      hosts       = ["grafana.sdu.software"]
+      secret_name = "grafana-tls-cert"
     }
 
-    selector = {
-      "app.kubernetes.io/name"     = "grafana"
-      "app.kubernetes.io/instance" = "grafana"
+    rule {
+      host = "grafana.sdu.software"
+      http {
+        path {
+          path     = "/"
+          path_type = "Prefix"
+          backend {
+            service {
+              name = "grafana"
+              port {
+                number = 3000
+              }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -52,9 +68,9 @@ resource "kubernetes_service" "grafana_nodeport" {
 }
 
 # Outputs
-output "grafana_nodeport_url" {
-  description = "Grafana NodePort access URL"
-  value       = "http://<node-ip>:30301"
+output "grafana_url" {
+  description = "Grafana URL"
+  value       = "https://grafana.sdu.software"
 }
 
 
