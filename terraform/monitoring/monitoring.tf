@@ -1,4 +1,9 @@
 # Monitoring Stack - Prometheus and Grafana
+resource "kubernetes_namespace" "monitoring" {
+  metadata {
+    name = "monitoring"
+  }
+}
 
 resource "helm_release" "prometheus" {
   name             = "prometheus"
@@ -106,17 +111,6 @@ resource "kubernetes_ingress_v1" "prometheus" {
   }
 
   depends_on = [helm_release.prometheus]
-}
-
-# Outputs
-output "grafana_url" {
-  description = "Grafana URL"
-  value       = "https://grafana.sdu.software"
-}
-
-output "prometheus_url" {
-  description = "Prometheus URL"
-  value       = "https://prometheus.sdu.software"
 }
 
 

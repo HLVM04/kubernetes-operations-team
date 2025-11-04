@@ -8,7 +8,7 @@ resource "helm_release" "longhorn" {
   version          = "1.10.0"
   create_namespace = true
 
-  values = [file("${path.module}/../values/longhorn-values.yaml")]
+  values = [file("${path.module}/values/longhorn-values.yaml")]
 }
 
 # Longhorn UI Service (ClusterIP for internal routing)
