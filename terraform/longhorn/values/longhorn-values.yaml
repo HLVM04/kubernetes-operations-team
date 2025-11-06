@@ -1,5 +1,10 @@
 serviceMonitor:
   enabled: true
 
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 3
+  reclaimPolicy: Retain
+
 defaultSettings:
   replicaSoftAntiAffinity: true
