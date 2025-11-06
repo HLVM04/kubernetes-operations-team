@@ -1,0 +1,76 @@
+# Argo CD Helm Values Configuration
+
+global:
+  domain: argocd.sdu.software
+
+# Server configuration
+server:
+  replicas: 1
+  
+  # Ingress configuration (handled by Terraform)
+  ingress:
+    enabled: false
+  
+  # Server configuration
+  config:
+    url: https://argocd.sdu.software
+    
+  # Server metrics
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: false
+
+# Repository server
+repoServer:
+  replicas: 1
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: false
+
+# Application controller
+controller:
+  replicas: 1
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: false
+
+# Dex (disabled by default, can enable for SSO)
+dex:
+  enabled: false
+
+# Redis
+redis:
+  enabled: true
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: false
+
+# ApplicationSet controller
+applicationSet:
+  enabled: true
+  replicas: 1
+
+# Notifications controller
+notifications:
+  enabled: true
+
+# Additional configurations
+configs:
+  params:
+    server.insecure: false
+    
+  # RBAC policy (adjust as needed)
+  rbac:
+    policy.default: role:readonly
+    policy.csv: |
+      p, role:org-admin, applications, *, */*, allow
+      p, role:org-admin, clusters, get, *, allow
+      p, role:org-admin, repositories, get, *, allow
+      p, role:org-admin, repositories, create, *, allow
+      p, role:org-admin, repositories, update, *, allow
+      p, role:org-admin, repositories, delete, *, allow
+      g, admin, role:admin
