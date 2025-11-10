@@ -15,7 +15,7 @@ resource "kubernetes_persistent_volume_claim_v1" "minecraft" {
     volume_name  = "pvc-387061cf-0ae2-4590-988b-ba7f000b08db"
     resources {
       requests = {
-        storage = "20Gi"
+        storage = "4Gi"
       }
     }
   }

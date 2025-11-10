@@ -61,3 +61,17 @@ resource "kubernetes_ingress_v1" "argocd_server" {
 
   depends_on = [helm_release.argocd]
 }
+
+# Argo CD Image Updater
+resource "helm_release" "argocd_image_updater" {
+  name             = "argocd-image-updater"
+  namespace        = "argocd"
+  repository       = "https://argoproj.github.io/argo-helm"
+  chart            = "argocd-image-updater"
+  version          = "0.11.4"
+  create_namespace = false
+  timeout          = 300
+
+  depends_on = [helm_release.argocd]
+}
+

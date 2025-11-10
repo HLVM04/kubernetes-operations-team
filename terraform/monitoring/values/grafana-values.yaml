@@ -9,6 +9,7 @@ persistence:
   enabled: true
   size: 10Gi
   storageClassName: longhorn
+  existingClaim: grafana-pvc
 
 datasources:
   datasources.yaml:

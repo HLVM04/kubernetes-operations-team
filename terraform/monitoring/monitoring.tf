@@ -18,6 +18,29 @@ resource "helm_release" "prometheus" {
   depends_on = [kubernetes_namespace.monitoring]
 }
 
+# PersistentVolumeClaim for Grafana - binds to existing PV
+resource "kubernetes_persistent_volume_claim_v1" "grafana" {
+  metadata {
+    name      = "grafana-pvc"
+    namespace = "monitoring"
+  }
+
+  spec {
+    access_modes = ["ReadWriteOnce"]
+    
+    resources {
+      requests = {
+        storage = "10Gi"
+      }
+    }
+    
+    # Explicitly bind to the PV by name
+    volume_name = "pvc-d8308e73-74df-4c34-ab3c-dd5a62a3c78f"
+  }
+
+  depends_on = [kubernetes_namespace.monitoring]
+}
+
 resource "helm_release" "grafana" {
   name             = "grafana"
   namespace        = "monitoring"
@@ -28,7 +51,7 @@ resource "helm_release" "grafana" {
 
   values = [file("${path.module}/values/grafana-values.yaml")]
 
-  depends_on = [kubernetes_namespace.monitoring, helm_release.prometheus]
+  depends_on = [kubernetes_namespace.monitoring, helm_release.prometheus, kubernetes_persistent_volume_claim_v1.grafana]
 }
 
 # Grafana Ingress

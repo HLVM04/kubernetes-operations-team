@@ -8,7 +8,7 @@ server:
   retention: 15d
   persistentVolume:
     enabled: true
-    size: 50Gi
+    size: 10Gi
     storageClass: longhorn
   service:
     type: ClusterIP
