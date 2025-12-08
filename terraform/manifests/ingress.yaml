@@ -1,0 +1,33 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: web-design-sa-ingress-manager
+  namespace: web-design-dpl
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses/status"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: web-design-sa-ingress-manager-binding
+  namespace: web-design-dpl
+subjects:
+  - kind: ServiceAccount
+    name: web-design-sa
+    namespace: web-design-dpl
+roleRef:
+  kind: Role
+  name: web-design-sa-ingress-manager
+  apiGroup: rbac.authorization.k8s.io
