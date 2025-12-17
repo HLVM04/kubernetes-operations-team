@@ -35,5 +35,5 @@ variable "ipaddresspool_name" {
 variable "l2_advertisement_name" {
   description = "Name of the L2Advertisement resource"
   type        = string
-  default     = "sdu-l2-advert"
+  default     = "sdu-l2advert"
 }

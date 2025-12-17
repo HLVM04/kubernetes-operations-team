@@ -11,29 +11,6 @@ resource "helm_release" "longhorn" {
   values = [file("${path.module}/values/longhorn-values.yaml")]
 }
 
-# Longhorn UI Service (ClusterIP for internal routing)
-resource "kubernetes_service" "longhorn_ui" {
-  metadata {
-    name      = "longhorn-frontend"
-    namespace = "longhorn-system"
-  }
-
-  spec {
-    type = "ClusterIP"
-
-    port {
-      port        = 80
-      target_port = "http"
-    }
-
-    selector = {
-      app = "longhorn-ui"
-    }
-  }
-
-  depends_on = [helm_release.longhorn]
-}
-
 # Longhorn UI Ingress
 resource "kubernetes_ingress_v1" "longhorn" {
   metadata {
@@ -72,5 +49,5 @@ resource "kubernetes_ingress_v1" "longhorn" {
     }
   }
 
-  depends_on = [kubernetes_service.longhorn_ui]
+  depends_on = [helm_release.longhorn]
 }

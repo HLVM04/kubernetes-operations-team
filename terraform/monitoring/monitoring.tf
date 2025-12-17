@@ -164,3 +164,28 @@ resource "helm_release" "promtail" {
 
   depends_on = [kubernetes_namespace.monitoring, helm_release.loki]
 }
+
+# Metrics Server - for kubectl top and HPA
+resource "helm_release" "metrics_server" {
+  name             = "metrics-server"
+  namespace        = "kube-system"
+  repository       = "https://kubernetes-sigs.github.io/metrics-server/"
+  chart            = "metrics-server"
+  create_namespace = false
+  timeout          = 300
+
+  set {
+    name  = "args"
+    value = "{--kubelet-insecure-tls,--kubelet-preferred-address-types=InternalIP,--secure-port=4443}"
+  }
+
+  set {
+    name  = "hostNetwork.enabled"
+    value = "true"
+  }
+
+  set {
+    name  = "containerPort"
+    value = "4443"
+  }
+}
