@@ -5,10 +5,14 @@ pushgateway:
   enabled: false
 
 server:
-  retention: 15d
+  retention: 7d  
   persistentVolume:
     enabled: true
+<<<<<<< Updated upstream
     size: 10Gi
+=======
+    size: 20Gi  
+>>>>>>> Stashed changes
     storageClass: longhorn
   service:
     type: ClusterIP
