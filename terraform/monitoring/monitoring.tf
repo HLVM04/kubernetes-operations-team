@@ -164,3 +164,4 @@ resource "helm_release" "promtail" {
 
   depends_on = [kubernetes_namespace.monitoring, helm_release.loki]
 }
+
